@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Assistant Sexologie</title>
+  <title>Info & Sexualité</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -28,6 +28,26 @@
       border-left: 1px solid #e5e3dd;
       border-right: 1px solid #e5e3dd;
     }
+
+    /* Bandeau légal permanent */
+    #legal-banner {
+      background: #fef9ec;
+      border-bottom: 1px solid #f0e4b0;
+      padding: 8px 1.5rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    #legal-banner svg { width: 14px; height: 14px; flex-shrink: 0; margin-top: 2px; color: #b07d00; }
+
+    #legal-banner p {
+      font-size: 11.5px;
+      color: #7a5c00;
+      line-height: 1.5;
+    }
+
+    #legal-banner strong { font-weight: 600; }
 
     header {
       padding: 1rem 1.5rem;
@@ -96,11 +116,19 @@
       border-bottom-right-radius: 4px;
     }
 
-    .bubble em {
-      font-size: 12px;
-      color: #999;
-      font-style: normal;
+    /* Bandeau urgence */
+    .urgence-banner {
+      background: #fff2f2;
+      border: 1px solid #fccaca;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #8b1a1a;
+      margin-top: 8px;
+      line-height: 1.6;
     }
+
+    .urgence-banner strong { font-weight: 600; display: block; margin-bottom: 4px; }
 
     .typing-dots { display: flex; gap: 5px; padding: 4px 0; }
     .typing-dots span {
@@ -165,37 +193,47 @@
       transition: background .15s;
     }
 
-    #send-btn:hover { background: #255fa0; }
+    #send-btn:hover    { background: #255fa0; }
     #send-btn:disabled { background: #c0d4ec; cursor: not-allowed; }
     #send-btn svg { width: 18px; height: 18px; }
   </style>
 </head>
 <body>
 <div id="app">
+
+  <!-- Bandeau légal permanent -->
+  <div id="legal-banner">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+    </svg>
+    <p><strong>Information uniquement — pas un avis médical.</strong> Cet outil ne pose pas de diagnostic et ne remplace pas une consultation. En cas d'urgence : <strong>15 (SAMU)</strong> · violences : <strong>3919</strong> · détresse psychologique : <strong>3114</strong></p>
+  </div>
+
   <header>
     <div class="logo">
       <svg viewBox="0 0 24 24" fill="none" stroke="#2f6eb5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.9 12.81a19.79 19.79 0 01-3.07-8.67A2 2 0 012.81 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L7.09 9.91a16 16 0 006 6l.97-.97a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/>
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
       </svg>
     </div>
     <div>
-      <h1>Assistant en sexologie</h1>
-      <p>Réponses bienveillantes · Grand public adulte · Non-jugeant</p>
+      <h1>Info & Sexualité</h1>
+      <p>Espace d'information · Préparez votre consultation · Non-jugeant</p>
     </div>
   </header>
 
   <div id="messages">
     <div class="msg assistant">
-      <div class="avatar">S</div>
+      <div class="avatar">I</div>
       <div class="bubble">
-        Bonjour ! Je suis votre assistant en sexologie. Posez-moi vos questions sur la santé sexuelle, la contraception, les dysfonctions, le désir, les relations… librement et sans jugement.<br><br>
-        <em>Je ne remplace pas un professionnel de santé. Pour un suivi, consultez un médecin ou un(e) sexologue.</em>
+        Bienvenue sur <strong>Info & Sexualité</strong>. Je suis là pour répondre à vos questions sur la santé sexuelle : contraception, IST, désir, dysfonctions, anatomie, relations…<br><br>
+        Je peux vous informer et vous aider à préparer une consultation avec votre médecin ou sexologue — mais je ne pose pas de diagnostic et ne remplace pas un professionnel de santé.<br><br>
+        Posez votre question librement, sans jugement.
       </div>
     </div>
   </div>
 
   <footer>
-    <div id="disclaimer">Informations éducatives uniquement · Pas un avis médical</div>
+    <div id="disclaimer">Aucune donnée personnelle conservée · Informations à caractère éducatif uniquement</div>
     <div id="input-row">
       <textarea id="user-input" rows="1" placeholder="Posez votre question…"></textarea>
       <button id="send-btn">
@@ -214,20 +252,38 @@
   const sendBtn    = document.getElementById('send-btn');
   const history    = [];
 
+  const URGENCE_KEYWORDS = ['viol', 'agression', 'violence', 'forcé', 'forcée', 'suicide', 'mourir', 'me tuer', 'me faire du mal'];
+
   inputEl.addEventListener('input', () => {
     inputEl.style.height = 'auto';
     inputEl.style.height = Math.min(inputEl.scrollHeight, 120) + 'px';
   });
 
-  function addMessage(role, html) {
+  function containsUrgence(text) {
+    const lower = text.toLowerCase();
+    return URGENCE_KEYWORDS.some(k => lower.includes(k));
+  }
+
+  function addMessage(role, html, urgence = false) {
     const wrap   = document.createElement('div');
     wrap.className = `msg ${role}`;
     const avatar = document.createElement('div');
     avatar.className = 'avatar';
-    avatar.textContent = role === 'assistant' ? 'S' : 'Vous';
+    avatar.textContent = role === 'assistant' ? 'I' : 'Vous';
     const bubble = document.createElement('div');
     bubble.className = 'bubble';
     bubble.innerHTML = html;
+
+    if (urgence) {
+      const banner = document.createElement('div');
+      banner.className = 'urgence-banner';
+      banner.innerHTML = `<strong>Ressources d'aide immédiate</strong>
+        Violences sexuelles ou conjugales : <strong>3919</strong> (gratuit, 24h/24)<br>
+        Détresse psychologique : <strong>3114</strong> (numéro national de prévention du suicide)<br>
+        Urgence médicale : <strong>15</strong> (SAMU)`;
+      bubble.appendChild(banner);
+    }
+
     wrap.appendChild(avatar);
     wrap.appendChild(bubble);
     messagesEl.appendChild(wrap);
@@ -241,7 +297,7 @@
     wrap.id = 'typing';
     const avatar = document.createElement('div');
     avatar.className = 'avatar';
-    avatar.textContent = 'S';
+    avatar.textContent = 'I';
     const bubble = document.createElement('div');
     bubble.className = 'bubble';
     bubble.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>';
@@ -272,6 +328,7 @@
     inputEl.style.height = 'auto';
     sendBtn.disabled = true;
 
+    const isUrgence = containsUrgence(text);
     addMessage('user', escapeHtml(text));
     history.push({ role: 'user', content: text });
     showTyping();
@@ -289,7 +346,7 @@
       if (data.error) {
         addMessage('assistant', 'Une erreur est survenue : ' + escapeHtml(data.error));
       } else {
-        addMessage('assistant', escapeHtml(data.reply));
+        addMessage('assistant', escapeHtml(data.reply), isUrgence);
         history.push({ role: 'assistant', content: data.reply });
       }
     } catch (err) {

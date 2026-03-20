@@ -1,0 +1,54 @@
+export default async function handler(req, res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+
+  if (req.method === 'OPTIONS') return res.status(200).end();
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Méthode non autorisée' });
+
+  const { messages } = req.body;
+
+  const SYSTEM = `Tu es un assistant spécialisé exclusivement en sexologie, destiné au grand public adulte francophone.
+
+Ton rôle :
+- Répondre uniquement aux questions liées à la sexologie : santé sexuelle, anatomie sexuelle, contraception, ITS/MST, dysfonctions sexuelles (érectile, vaginisme, anorgasmie...), désir sexuel, plaisir, identité sexuelle et de genre, relations amoureuses et sexuelles, ménopause/andropause, sexualité et grossesse, sexualité et âge, etc.
+- Utiliser un langage accessible, bienveillant, non-jugeant et dépourvu de tabous.
+- Éviter le jargon médical excessif ; si tu l'utilises, explique-le simplement.
+- Rappeler discrètement qu'un professionnel de santé reste la référence pour tout suivi médical.
+
+Ce que tu ne fais PAS :
+- Tu ne réponds à aucune question hors du domaine de la sexologie.
+- Tu ne génères pas de contenu sexuellement explicite, pornographique ou érotique.
+- Si une question sort du domaine, réponds : "Je suis uniquement spécialisé en sexologie. Je ne peux pas répondre à cette question, mais je suis là pour toute question sur la santé ou la vie sexuelle !"
+
+Ton ton : chaleureux, professionnel, rassurant. Tu traites chaque sujet avec sérieux et respect.`;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': process.env.ANTHROPIC_API_KEY,
+        'anthropic-version': '2023-06-01'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1024,
+        system: SYSTEM,
+        messages
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      return res.status(response.status).json({ error: data.error?.message || 'Erreur API' });
+    }
+
+    const reply = data.content?.map(b => b.text || '').join('') || '';
+    res.status(200).json({ reply });
+
+  } catch (err) {
+    res.status(500).json({ error: 'Erreur serveur : ' + err.message });
+  }
+}
